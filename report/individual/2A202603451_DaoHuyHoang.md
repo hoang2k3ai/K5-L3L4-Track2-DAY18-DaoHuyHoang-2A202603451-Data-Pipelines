@@ -10,7 +10,7 @@
 | MSSV | 2A202603451 |
 | Lớp | Track 2 - H201 |
 | Repo bài nộp | https://github.com/hoang2k3ai/K5-L3L4-Track2-DAY18-DaoHuyHoang-2A202603451-Data-Pipelines |
-| Commit được nộp | `__COMMIT__` — commit chứa code và log; báo cáo hoàn chỉnh nằm ở commit kế tiếp trên nhánh `main` |
+| Commit được nộp | `7eb6e5f` — commit chứa code và log; báo cáo hoàn chỉnh nằm ở commit kế tiếp trên nhánh `main` |
 | Python, hệ điều hành và dependency |  Python 3.12.10; Windows-11-10.0.26200-SP0; pytest==8.4.2 trong .venv. Ghi chú thêm: máy cũng có pytest 9.0.3 ở Python global, nhưng log được tạo bằng interpreter .venv. |
 
 ---
@@ -40,7 +40,7 @@ Code nằm ở `../../lab/src/template.py`; log thật của các lần chạy �
 | Kết quả | **2 passed**, exit 0 |
 | Batch quan sát được | **9 dòng**; không có `LX-DEL-001`; `LX-HOP-001` chỉ còn `COD_COLLECTED` |
 | CDC quan sát được | **1** event `op="d"` (before `LX-DEL-001`, after `None`); **1** tombstone (`value=None`); statuses `CREATED → IN_TRANSIT → DELIVERY_FAILED → COD_COLLECTED` |
-| Commit / log | `__COMMIT__`; `lab/results/pytest-core.txt` |
+| Commit / log | `7eb6e5f`; `lab/results/pytest-core.txt` |
 | Ý giải thích | Batch đọc trạng thái hiện tại theo watermark nên mất dòng đã xóa và trạng thái trung gian. CDC đọc WAL theo LSN nên giữ toàn bộ lịch sử. Tombstone có `value=None`, phải kiểm tra `isinstance(value, dict)` trước khi đọc payload. |
 
 ### M2 — Transactional Outbox
@@ -52,7 +52,7 @@ Code nằm ở `../../lab/src/template.py`; log thật của các lần chạy �
 | Ghi thành công | 1 dòng `cod_shipments`; 1 dòng `outbox_events`; `aggregateid = LX-OBX-01` |
 | Tiêm lỗi `fail_after_order=True` | Ném `RuntimeError("Simulated mid-tx failure")`; sau rollback: **0 dòng đơn**, **0 dòng outbox** |
 | Routing | Topic `logix.outbox.event.Shipment`; key `LX-KEY-99`; cả 3 message cùng **partition 4**; headers `event_id = evt-1/2/3`, `event_type = ShipmentCREATED/ShipmentIN_TRANSIT/ShipmentCOD_COLLECTED`; value status `CREATED → IN_TRANSIT → COD_COLLECTED` |
-| Commit / log | `__COMMIT__`; `lab/results/pytest-core.txt` |
+| Commit / log | `7eb6e5f`; `lab/results/pytest-core.txt` |
 | Ý giải thích | Hai lần ghi trong cùng transaction nên cùng commit hoặc cùng rollback, triệt tiêu dual write. Key = `aggregateid` đưa mọi sự kiện của một shipment vào cùng partition, giữ thứ tự xử lý. |
 
 ### M3 — Crash-and-Replay Proof
@@ -75,7 +75,7 @@ Code nằm ở `../../lab/src/template.py`; log thật của các lần chạy �
 | `replay_extra_rows` | **16 − 12 = 4 dòng** |
 | Giải thích riêng phần replay | Append baseline đã 12 dòng / 7.850.000 VND vì lưu cả các lần update. Replay làm tăng thêm **4 dòng**. Không quy toàn bộ chênh lệch giữa append (16) và merge (5) cho replay. |
 | Giải thích cơ chế | Ghi sink trước khi commit offset; crash sau 4 thông điệp **trước khi commit** nên replay đọc lại từ offset 0. Merge dùng upsert + LSN guard và delete watermark nên lặp lại an toàn. Append dùng INSERT nên bị nhân đôi dòng. |
-| Commit / log | `__COMMIT__`; `lab/results/pytest-core.txt` |
+| Commit / log | `7eb6e5f`; `lab/results/pytest-core.txt` |
 
 ### M4 — Replication Slot Hygiene
 
@@ -87,7 +87,7 @@ Code nằm ở `../../lab/src/template.py`; log thật của các lần chạy �
 | Sau heartbeat | **0 byte** |
 | Sau drop slot + reclaim | **0 byte** |
 | Giải thích | Slot còn giữ `confirmed_flush_lsn` nên WAL không được thu hồi. Resume + heartbeat đẩy vị trí đã xác nhận. Drop slot chỉ dùng khi không cần duy trì lượt CDC đó. |
-| Commit / log | `__COMMIT__`; `lab/results/pytest-core.txt` |
+| Commit / log | `7eb6e5f`; `lab/results/pytest-core.txt` |
 
 ### M5 — Schema Evolution BACKWARD
 
@@ -102,7 +102,7 @@ Code nằm ở `../../lab/src/template.py`; log thật của các lần chạy �
 |---|---|
 | Lệnh tự kiểm | `.venv\Scripts\python.exe lab/tools/test_lab.py lab/tests/autograder -k m5 -q` |
 | Kết quả test / exit code | **2 passed**, 8 deselected, exit 0 |
-| Commit | `__COMMIT__`, log: `lab/results/pytest-core.txt` |
+| Commit | `7eb6e5f`, log: `lab/results/pytest-core.txt` |
 | Giải thích | Quy tắc BACKWARD yêu cầu schema mới vẫn đọc được dữ liệu do schema cũ ghi ra. v2 thêm cột có default nên chấp nhận và tăng version lên 2. v3 thêm cột bắt buộc không có default nên bị từ chối vì dữ liệu cũ không có giá trị cho cột này. v4 đổi kiểu `cod_amount_vnd` từ `int` sang `string` nên bị từ chối vì làm sai lệch cách đọc dữ liệu cũ. Schema bị từ chối trả version `None`, nhờ vậy version chỉ tăng khi schema thực sự hợp lệ. Bộ kiểm này là bản giản lược để quan sát quy tắc, không thay thế đầy đủ Avro/Schema Registry trong production. |
 
 ### Tham khảo Docker/dbt (tùy chọn, không cộng điểm)
